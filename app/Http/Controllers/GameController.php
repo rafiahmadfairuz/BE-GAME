@@ -110,18 +110,19 @@ class GameController extends Controller
                 "game_id" => $game->id,
                 "version" => "v" . $versiTerbaru,
                 "storage_path" => "games/{$game->id}/v{$versiTerbaru}",
-
+                "thumbnail" => "games/{$game->id}/v{$versiTerbaru}"
             ]);
         } else {
             $dataGameBaru =  GameVersion::create([
                 "game_id" => $game->id,
                 "version" => "v1",
-                "storage_path" => "games/{$game->id}/v1"
+                "storage_path" => "games/{$game->id}/v1",
+                "thumbnail" => "games/{$game->id}/v1"
             ]);
         }
 
         $zip = new ZipArchive;
-        $path = storage_path(`app/games/{$game->id}/{$dataGameBaru->version}`);
+        $path = storage_path("app/games/{$game->id}/{$dataGameBaru->version}");
         @mkdir($path, 0755, true);
 
         if ($zip->open($request->file("zipfile")->path()) == true) {
@@ -129,9 +130,12 @@ class GameController extends Controller
             $zip->close();
         };
 
-        
+        $request->file("thumbnail")->move(storage_path("app/games/{$game->id}/{$dataGameBaru->version}"), $request->file('thumbnail')->getClientOriginalName());
+        return response()->json([], 200);
     }
-    public function serveGame($slug, $version) {}
+    public function serveGame($slug, $version) {
+
+    }
 
     public function updateGame(Request $request, $slug)
     {
